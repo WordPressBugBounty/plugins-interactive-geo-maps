@@ -4,7 +4,7 @@
 
 namespace Composer\Autoload;
 
-class ComposerStaticInit9847678371e19fb263f8d8b204386611
+class ComposerStaticInit199f0250e2cb5fae957963e04a08e1c1
 {
     public static $files = array (
         '8d50dc88e56bace65e1e72f6017983ed' => __DIR__ . '/..' . '/freemius/wordpress-sdk/start.php',
@@ -135,6 +135,7 @@ class ComposerStaticInit9847678371e19fb263f8d8b204386611
         'Saltus\\WP\\Plugin\\Saltus\\InteractiveMaps\\Plugin\\Pro\\ProMap' => __DIR__ . '/../..'.'/build' . '/../src/Plugin/Pro/ProMap.php',
         'Saltus\\WP\\Plugin\\Saltus\\InteractiveMaps\\Plugin\\Pro\\ProMeta' => __DIR__ . '/../..'.'/build' . '/../src/Plugin/Pro/ProMeta.php',
         'Saltus\\WP\\Plugin\\Saltus\\InteractiveMaps\\Plugin\\Pro\\ProSettings' => __DIR__ . '/../..'.'/build' . '/../src/Plugin/Pro/ProSettings.php',
+        'Saltus\\WP\\Plugin\\Saltus\\InteractiveMaps\\Plugin\\SheetsKeys' => __DIR__ . '/../..'.'/build' . '/../src/Plugin/SheetsKeys.php',
         'Saltus\\WP\\Plugin\\Saltus\\InteractiveMaps\\Plugin\\Utils\\MapListCurrent' => __DIR__ . '/../..'.'/build' . '/../src/Plugin/Utils/MapListCurrent.php',
         'Saltus\\WP\\Plugin\\Saltus\\InteractiveMaps\\Plugin\\Utils\\MapListDropdown' => __DIR__ . '/../..'.'/build' . '/../src/Plugin/Utils/MapListDropdown.php',
         'Saltus\\WP\\Plugin\\Saltus\\InteractiveMaps\\Plugin\\Utils\\MapListOutput' => __DIR__ . '/../..'.'/build' . '/../src/Plugin/Utils/MapListOutput.php',
@@ -143,9 +144,9 @@ class ComposerStaticInit9847678371e19fb263f8d8b204386611
     public static function getInitializer(ClassLoader $loader)
     {
         return \Closure::bind(function () use ($loader) {
-            $loader->prefixLengthsPsr4 = ComposerStaticInit9847678371e19fb263f8d8b204386611::$prefixLengthsPsr4;
-            $loader->prefixDirsPsr4 = ComposerStaticInit9847678371e19fb263f8d8b204386611::$prefixDirsPsr4;
-            $loader->classMap = ComposerStaticInit9847678371e19fb263f8d8b204386611::$classMap;
+            $loader->prefixLengthsPsr4 = ComposerStaticInit199f0250e2cb5fae957963e04a08e1c1::$prefixLengthsPsr4;
+            $loader->prefixDirsPsr4 = ComposerStaticInit199f0250e2cb5fae957963e04a08e1c1::$prefixDirsPsr4;
+            $loader->classMap = ComposerStaticInit199f0250e2cb5fae957963e04a08e1c1::$classMap;
 
         }, null, ClassLoader::class);
     }

@@ -232,6 +232,12 @@ class Core {
             1,
             3
         );
+        add_filter(
+            'wxr_export_skip_postmeta',
+            [Plugin\SheetsKeys::class, 'filter_export'],
+            10,
+            3
+        );
     }
 
     /**
@@ -484,7 +490,7 @@ class Core {
         array_walk_recursive( $request, function ( &$value ) {
             $value = str_replace( "\r\n", "\n", $value );
         } );
-        return $request;
+        return Plugin\SheetsKeys::restore_saved( $request, (int) $post_id );
     }
 
 }

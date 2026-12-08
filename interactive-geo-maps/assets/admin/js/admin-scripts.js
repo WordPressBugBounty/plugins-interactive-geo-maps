@@ -937,8 +937,6 @@ iMapsBuilder.updatePreview = function (form, ev) {
     async: true,
   });
 
-  console.log(formData);
-
   jQuery.ajax({
     url: iMapsOptions.ajax_url,
     type: 'POST',
@@ -946,8 +944,9 @@ iMapsBuilder.updatePreview = function (form, ev) {
     contentType: false,
     processData: false,
     async: false,
+    dataType: 'json',
     success: function (response) {
-      var decode = [JSON.parse(response)];
+      var decode = [response];
 
       //handle entries with json that might lost formatting
       if (

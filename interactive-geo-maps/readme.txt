@@ -1,10 +1,10 @@
 === MapGeo - Interactive Geo Maps ===
-Contributors: interactivegeomaps
+Contributors: interactivegeomaps, freemius
 Tags: map, interactive map, world map, travel map, us map
 Requires at least: 5.0
-Tested up to: 7.0
+Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.6.30
+Stable tag: 1.6.33
 Donate link: https://interactivegeomaps.com
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -98,6 +98,19 @@ You can visit this [article on how to use the plugin together with WP Rocket](ht
 10. Administration 04
 
 == Changelog ==
+
+= 1.6.33 =
+Declare compatibility with WordPress 7.1. Includes the changes from 1.6.32.
+
+= 1.6.32 =
+Security: Update the bundled Freemius SDK to 2.13.5.
+Keep Google Sheets API keys out of rendered maps and editor previews.
+Remove public map debug dumps and require edit permission for AJAX map previews.
+Validate remote feed requests, isolate previews from the public cache, and keep verified Sheets data available during temporary feed failures.
+
+= 1.6.31 =
+Security: Restrict public demo map selection to known map identifiers to prevent loading arbitrary scripts through the map query parameter.
+Preserve the saved map when a demo request contains an invalid map identifier.
 
 = 1.6.30 =
 Update the in-plugin pricing page with the new MapGeo logo and branding.

@@ -440,7 +440,7 @@ class Assets {
          */
         wp_add_inline_script(
             $this->core->name . '_map_service',
-            'window.iMapsData = ' . json_encode( $final_data ) . ';',
+            'window.iMapsData = ' . wp_json_encode( $final_data, JSON_HEX_TAG ) . ';',
             'before'
         );
 

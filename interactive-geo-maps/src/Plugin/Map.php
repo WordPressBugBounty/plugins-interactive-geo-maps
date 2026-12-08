@@ -78,14 +78,10 @@ class Map {
                 $main_meta['roundMarkers'] = array_merge( $main_meta['roundMarkers'], $json_meta );
             }
         }
-        /**
-         * Prevent loading arbitrary external scripts by restricting map param to non-URLs only to prevent XSS vulnerabilities.
-         * To test pass map name as a query parameter, e.g. ?map=kenyaHigh
-         * Trying to pass a URL will be ignored, e.g. ?map=http://malicious.com/malicious.js
-         */
-        if ( isset( $atts['demo'] ) && isset( $_GET['map'] ) ) {
-            $map_param = sanitize_text_field( wp_unslash( $_GET['map'] ) );
-            if ( !filter_var( $map_param, FILTER_VALIDATE_URL ) ) {
+        // Public demo requests may select catalog identifiers, never script URLs.
+        if ( isset( $atts['demo'] ) && isset( $_GET['map'] ) && is_string( $_GET['map'] ) ) {
+            $map_param = wp_unslash( $_GET['map'] );
+            if ( $this->is_demo_map_name( $map_param ) ) {
                 $main_meta['map'] = $map_param;
             }
         }
@@ -101,6 +97,28 @@ class Map {
         // default zoom
         $meta['zoomMaster'] = ( isset( $options['zoomMaster'] ) ? $options['zoomMaster'] : false );
         $this->meta = $meta;
+    }
+
+    /**
+     * Validate an untrusted demo selection against the map catalog.
+     * Keep URL handling for saved custom maps separate from public input.
+     */
+    private function is_demo_map_name( string $name ) : bool {
+        // Permit nested geodata paths, but no schemes, traversal or URL delimiters.
+        if ( !preg_match( '~\\A[A-Za-z0-9_-]+(?:/[A-Za-z0-9_-]+)*\\z~', $name ) || strpos( $name, 'http' ) === 0 || $name === 'custom' ) {
+            return false;
+        }
+        $map_list = new MapList();
+        $groups = json_decode( $map_list->maps, true );
+        if ( !is_array( $groups ) ) {
+            return false;
+        }
+        foreach ( $groups as $key => $maps ) {
+            if ( ( is_array( $maps ) ? array_key_exists( $name, $maps ) : $name === $key ) ) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /**
@@ -157,6 +175,7 @@ class Map {
             ] );
             $meta['regions'] = $this->merge_regions_with_same_id( $meta['regions'], $merge_order );
         }
+        $meta = SheetsKeys::redact( $meta );
         do_action( 'igm_prepare_meta_actions', $meta, 10 );
         // set map url
         $meta = $this->set_map_url( $meta );
@@ -500,9 +519,6 @@ class Map {
         );
         // remove tabs  maybe also remove line breaks in the future?
         $html = trim( preg_replace( '/\\t+/', '', $html ) );
-        if ( isset( $_GET['debug'] ) ) {
-            $html .= sprintf( '<pre>%s</pre>', wp_json_encode( $this->meta, JSON_PRETTY_PRINT ) );
-        }
         $html = apply_filters( 'igm_map_after', $html, $id );
         return $html;
     }
