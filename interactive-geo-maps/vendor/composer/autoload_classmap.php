@@ -102,6 +102,7 @@ return array(
     'Saltus\\WP\\Plugin\\Saltus\\InteractiveMaps\\Plugin\\Pro\\ProMap' => $baseDir . '/../src/Plugin/Pro/ProMap.php',
     'Saltus\\WP\\Plugin\\Saltus\\InteractiveMaps\\Plugin\\Pro\\ProMeta' => $baseDir . '/../src/Plugin/Pro/ProMeta.php',
     'Saltus\\WP\\Plugin\\Saltus\\InteractiveMaps\\Plugin\\Pro\\ProSettings' => $baseDir . '/../src/Plugin/Pro/ProSettings.php',
+    'Saltus\\WP\\Plugin\\Saltus\\InteractiveMaps\\Plugin\\Pro\\SheetsFeed' => $baseDir . '/../src/Plugin/Pro/SheetsFeed.php',
     'Saltus\\WP\\Plugin\\Saltus\\InteractiveMaps\\Plugin\\SheetsKeys' => $baseDir . '/../src/Plugin/SheetsKeys.php',
     'Saltus\\WP\\Plugin\\Saltus\\InteractiveMaps\\Plugin\\Utils\\MapListCurrent' => $baseDir . '/../src/Plugin/Utils/MapListCurrent.php',
     'Saltus\\WP\\Plugin\\Saltus\\InteractiveMaps\\Plugin\\Utils\\MapListDropdown' => $baseDir . '/../src/Plugin/Utils/MapListDropdown.php',

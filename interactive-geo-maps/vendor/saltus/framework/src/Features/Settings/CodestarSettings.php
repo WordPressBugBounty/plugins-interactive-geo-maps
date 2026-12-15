@@ -10,7 +10,7 @@ final class CodestarSettings implements Processable{
 	private $name;
 	private $settings;
 
-	public function __construct( string $name, array $project = null, array $settings = array() ) {
+	public function __construct( string $name, ?array $project = null, array $settings = array() ) {
 		$this->name     = $name;
 		$this->settings = $settings;
 	}

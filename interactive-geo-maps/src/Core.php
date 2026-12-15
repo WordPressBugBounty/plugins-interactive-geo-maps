@@ -375,6 +375,58 @@ class Core {
         $current_map_preview = new Plugin\Utils\MapListCurrent($this);
     }
 
+    /**
+     * Check access to the map itself, independently of the embedding post.
+     *
+     * @param int|string $map_id    Map post ID.
+     * @param bool       $rendering False for editor picker queries.
+     */
+    public static function can_display_map( $map_id, bool $rendering = true ) : bool {
+        // get_post( 0 ) would otherwise fall back to the current post.
+        if ( !is_int( $map_id ) && (!is_string( $map_id ) || !preg_match( '/\\A[0-9]+\\z/', $map_id )) ) {
+            return false;
+        }
+        $map_id = (int) $map_id;
+        if ( $map_id < 1 ) {
+            return false;
+        }
+        $post = get_post( $map_id );
+        if ( !$post || 'igmap' !== $post->post_type ) {
+            return false;
+        }
+        $status = get_post_status( $post );
+        if ( !in_array( $status, [
+            'publish',
+            'draft',
+            'pending',
+            'future',
+            'private'
+        ], true ) ) {
+            return false;
+        }
+        $locked = post_password_required( $post );
+        // WordPress can only map these capabilities once the post type is registered.
+        if ( ('publish' !== $status || $locked) && !post_type_exists( 'igmap' ) ) {
+            return false;
+        }
+        if ( 'publish' !== $status && !current_user_can( 'read_post', $map_id ) ) {
+            return false;
+        }
+        if ( $locked && !current_user_can( 'edit_post', $map_id ) ) {
+            return false;
+        }
+        // Keep visitor-specific map content out of shared page caches.
+        if ( $rendering && ('publish' !== $status || $locked || '' !== $post->post_password) ) {
+            if ( !defined( 'DONOTCACHEPAGE' ) ) {
+                define( 'DONOTCACHEPAGE', true );
+            }
+            if ( !headers_sent() ) {
+                nocache_headers();
+            }
+        }
+        return true;
+    }
+
     /** Render shortcode */
     public function render_shortcode( $atts, $content = null, $tag = '' ) {
         // normalize attribute keys, lowercase
@@ -387,17 +439,10 @@ class Core {
             'roundmarkers' => null,
             'demo'         => null,
         ], $atts, $tag );
-        if ( !isset( $map_atts['id'] ) ) {
-            return;
+        if ( !self::can_display_map( $map_atts['id'] ?? null ) ) {
+            return '';
         }
         $map_atts['id'] = (int) $map_atts['id'];
-        if ( $map_atts['id'] === 0 ) {
-            return;
-        }
-        $id_post_type = get_post_type( $map_atts['id'] );
-        if ( $id_post_type !== 'igmap' ) {
-            return;
-        }
         $map = new Plugin\Map($this);
         $html = $map->render( $map_atts, $this );
         // add footer scripts

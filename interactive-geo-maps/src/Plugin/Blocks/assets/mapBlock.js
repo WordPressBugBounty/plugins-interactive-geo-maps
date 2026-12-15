@@ -16,17 +16,9 @@
 	var attributes = {
 		block_wrap: { type: "string", default: "" },
 		id: { type: "string", default: "" },
-		label: { type: "string", default: "" },
-		image: { type: "string", default: "" },
-		paddingTop: { type: "string", default: "56%" },
-		maxWidth: { type: "string", default: "" },
 		content: {
 			type: "string",
 			default: "Select a map in the block options"
-		},
-		imagePreview: {
-			type: "string",
-			default: ""
 		},
 		className: { type: "string", default: "" }
 	};
@@ -34,65 +26,32 @@
 
 	var preview = function (props) {
 		var content = props.attributes.content;
-		var match, hasImage, backgroundContainer;
+		// Use only the current user's picker results. Keep an unavailable map's
+		// ID intact when another editor saves the embedding post.
+		var match = igmMapBlockOptions.find(function (o) {
+			return o.value == props.attributes.id;
+		});
+		var image = match && match.image;
+		var hasImage = image ? " igm-block-preview-has-image" : "";
 
-		// empty map, not selected
-		if (props.attributes.id == "" && !props.isSelected) {
+		if (props.attributes.id !== "") {
+			content = match ? match.label : __("Map unavailable", "interactive-geo-maps");
+		} else if (!props.isSelected) {
 			content = "No map selected";
 		}
-
-		if (props.attributes.label !== "") {
-			content = props.attributes.label;
-		}
-
-		// if selected, but something changed
-		if (props.attributes.id !== "") {
-			match = igmMapBlockOptions.find(function (o) {
-				return o.value == props.attributes.id;
-			});
-
-			if (typeof match === "undefined") {
-				props.setAttributes({
-					id: "",
-					label: "Map not found!",
-					paddingTop: "56%",
-					maxWidth: "",
-					imagePreview: ""
-				});
-			} else {
-				// image changed
-				if (props.attributes.imagePreview !== match.image) {
-					props.setAttributes({
-						id: props.attributes.id,
-						label: match.label,
-						paddingTop: match.paddingTop + "%",
-						maxWidth: match.maxWidth !== "" ? match.maxWidth + "px" : "",
-						imagePreview: match.image !== "" ? match.image : ""
-					});
-				}
-			}
-		}
-
-		props.attributes.paddingTop =
-			props.attributes.paddingTop !== "" ? props.attributes.paddingTop : "56%";
-
-		if (props.attributes.imagePreview !== "") {
+		if (image) {
 			content = "Preview Only";
-			hasImage = " igm-block-preview-has-image";
 		}
 
-		backgroundContainer = el("div", {
+		var backgroundContainer = el("div", {
 			class: "igm-map-background" + hasImage,
 			style: {
-				backgroundImage:
-					props.attributes.imagePreview !== ""
-						? "url(" + props.attributes.imagePreview + ")"
-						: "",
+				backgroundImage: image ? "url(" + image + ")" : "",
 				backgroundSize: "cover"
 			}
 		});
 
-		previewContent = el(
+		var previewContent = el(
 			"div",
 			{
 				class: "map_container"
@@ -111,7 +70,7 @@
 					" igm-block-preview map_wrapper" +
 					hasImage,
 				style: {
-					maxWidth: props.attributes.maxWidth
+					maxWidth: match && match.maxWidth ? match.maxWidth + "px" : ""
 				}
 			},
 			el(
@@ -119,7 +78,7 @@
 				{
 					class: "map_aspect_ratio",
 					style: {
-						paddingTop: props.attributes.paddingTop
+						paddingTop: match ? match.paddingTop + "%" : "56%"
 					}
 				},
 				backgroundContainer,
@@ -166,16 +125,7 @@
 							value: props.attributes.id,
 							options: igmMapBlockOptions,
 							onChange: function (id) {
-								var match = igmMapBlockOptions.find(function (o) {
-									return o.value == id;
-								});
-								props.setAttributes({
-									id: id,
-									label: match.label,
-									paddingTop: match.paddingTop + "%",
-									maxWidth: match.maxWidth !== "" ? match.maxWidth + "px" : "",
-									imagePreview: match.image !== "" ? match.image : ""
-								});
+								props.setAttributes({ id: id });
 							}
 						})
 					)

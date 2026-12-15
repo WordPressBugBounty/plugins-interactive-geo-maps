@@ -2,9 +2,9 @@
 Contributors: interactivegeomaps, freemius
 Tags: map, interactive map, world map, travel map, us map
 Requires at least: 5.0
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.6.33
+Stable tag: 1.6.37
 Donate link: https://interactivegeomaps.com
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -98,6 +98,25 @@ You can visit this [article on how to use the plugin together with WP Rocket](ht
 10. Administration 04
 
 == Changelog ==
+
+= 1.6.37 =
+Respect map visibility and password protection in embedded maps, overlays, lists and dropdowns.
+Escape map entry labels and links in lists and dropdowns.
+Show readable grouped dropdown entries and select the correct map layer.
+Remove outdated map titles and preview images from block attributes when saving a post.
+Fix PHP 8.4 and 8.5 deprecation notices in the bundled Saltus framework.
+
+= 1.6.36 =
+Declare compatibility with WordPress 7.2. Includes the changes from 1.6.35.
+
+= 1.6.35 =
+Check map edit permissions after post type registration when showing the saved Sheets key hint.
+Name the affected data series in Sheets warnings and clarify where to check allowed websites for HTTP 403 errors.
+
+= 1.6.34 =
+Send the site URL as Referer on Google Sheets requests unless a filter supplies one.
+Show safe Google Sheets fetch errors to map editors and indicate when a key is saved.
+Clean up legacy feed metadata after its replacement is saved.
 
 = 1.6.33 =
 Declare compatibility with WordPress 7.1. Includes the changes from 1.6.32.

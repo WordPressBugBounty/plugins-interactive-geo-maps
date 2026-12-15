@@ -81,7 +81,11 @@ class Assets {
         global $pagenow;
 
         if ( $typenow === 'igmap' && ( $pagenow === 'post.php' || $pagenow === 'post-new.php' ) ) {
-            if ( $pagenow === 'post.php' && $post ) {
+            if ( $pagenow === 'post.php' ) {
+                if ( ! $post || 'igmap' !== $post->post_type || ! current_user_can( 'edit_post', $post->ID ) ) {
+                    return;
+                }
+
                 $atts = [
                     'id' => $post->ID,
                 ];
@@ -198,7 +202,7 @@ class Assets {
     }
 
     public function load_google_scripts() {
-        if ( $this->options['googleApiKey'] && $this->options['googleApiKey'] !== '' ) {
+        if ( ! empty( $this->options['googleApiKey'] ) ) {
             wp_register_script(
                 $this->core->name . '_google_geocoding',
                 sprintf( 'https://maps.googleapis.com/maps/api/js?key=%s&libraries=places', $this->options['googleApiKey'] ),

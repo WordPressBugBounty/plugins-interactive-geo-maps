@@ -14,7 +14,7 @@ final class SaltusRememberTabs implements Processable {
 	 * Instantiate this Service object.
 	 *
 	 */
-	public function __construct( string $name, array $project, array $args = null ) {
+	public function __construct( string $name, array $project, ?array $args = null ) {
 		$this->project = $project;
 		$this->name    = $name;
 	}

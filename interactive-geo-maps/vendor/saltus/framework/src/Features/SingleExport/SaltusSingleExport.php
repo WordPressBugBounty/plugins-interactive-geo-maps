@@ -22,7 +22,7 @@ final class SaltusSingleExport implements Processable {
 	 * Instantiate this Service object.
 	 *
 	 */
-	public function __construct( string $name, array $project = null, array $args ) {
+	public function __construct( string $name, ?array $project, array $args ) {
 		$this->name    = $name;
 		$this->label   = ! empty( $args['label'] ) ? $args['label'] : 'Export This';
 	}

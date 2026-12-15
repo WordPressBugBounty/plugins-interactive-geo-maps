@@ -80,32 +80,30 @@ iMapsActions.init = function () {
   }
 
   var dropdowns = document.querySelectorAll('.igm_select_choices');
-  if (dropdowns.length > 0) {
-    for (var i = 0; i < dropdowns.length; i++) {
-      iMapsActions.buildDropdown(dropdowns[i]);
-    }
-  } else {
-    dropdowns = document.querySelectorAll('.igm_select');
-    for (var i = 0; i < dropdowns.length; i++) {
-      dropdowns[i].addEventListener('change', function (event) {
-        var select = event.target;
-        var id = select.getAttribute('data-map-id');
-        id = parseInt(id);
-        if (typeof iMapsManager !== 'undefined') {
-          iMapsManager.select(id, select.value, true);
-          return;
+  for (var i = 0; i < dropdowns.length; i++) {
+    iMapsActions.buildDropdown(dropdowns[i]);
+  }
+
+  dropdowns = document.querySelectorAll('.igm_select');
+  for (var i = 0; i < dropdowns.length; i++) {
+    dropdowns[i].addEventListener('change', function (event) {
+      var select = event.target;
+      if (typeof iMapsManager !== 'undefined') {
+        var option = select.options[select.selectedIndex];
+        var group = option && option.closest('optgroup');
+        iMapsActions.selectEntry(select, group && group.dataset.mapId);
+        return;
+      }
+      if (select.getAttribute('data-url')) {
+        var hash = select.getAttribute('data-url').split('#')[1];
+        if (hash) {
+          var tempURL = select.getAttribute('data-url').replace('#' + hash, '');
+          window.open(tempURL + '?mregion=' + select.value + '#' + hash, '_self');
+        } else {
+          window.open(select.getAttribute('data-url') + '?mregion=' + select.value, '_self');
         }
-        if (select.getAttribute('data-url')) {
-          var hash = select.getAttribute('data-url').split('#')[1];
-          if (hash) {
-            var tempURL = select.getAttribute('data-url').replace('#' + hash, '');
-            window.open(tempURL + '?mregion=' + select.value + '#' + hash, '_self');
-          } else {
-            window.open(select.getAttribute('data-url') + '?mregion=' + select.value, '_self');
-          }
-        }
-      });
-    }
+      }
+    });
   }
 
   // map entries list
@@ -115,12 +113,44 @@ iMapsActions.init = function () {
   }
 };
 
+iMapsActions.selectEntry = function (el, layerId) {
+  var id = parseInt(el.dataset.mapId, 10);
+  if (layerId) {
+    iMapsManager.select(id, el.value, true, true, parseInt(layerId, 10));
+  } else {
+    iMapsManager.select(id, el.value, true);
+  }
+};
+
 iMapsActions.buildDropdown = function (el) {
   var noResults = el.getAttribute('data-noresults');
   var select = el.getAttribute('data-select');
 
+  // Choices renders these decoded attributes as HTML. Pass plain text through
+  // the browser's HTML serializer, just as Choices does for option labels.
+  var text = document.createElement('span');
+  var groups = el.getElementsByTagName('optgroup');
+  for (var i = 0; i < groups.length; i++) {
+    text.textContent = groups[i].label;
+    groups[i].label = text.innerHTML;
+  }
+  // An empty label makes Choices render the raw value as HTML instead.
+  for (var j = 0; j < el.options.length; j++) {
+    var option = el.options[j];
+    // Choices replaces the original optgroups. Carry the layer with each item
+    // so identical region IDs in different layers remain distinguishable.
+    var group = option.closest('optgroup');
+    if (group && group.dataset.mapId) {
+      option.customProperties = { mapId: group.dataset.mapId };
+    }
+    if (!option.textContent && option.value) {
+      option.textContent = option.value;
+    }
+  }
+
+  text.textContent = noResults;
   var opts = {
-    noResultsText: noResults,
+    noResultsText: text.innerHTML,
     position: 'bottom',
     itemSelectText: select,
     resetScrollPosition: false,
@@ -138,10 +168,9 @@ iMapsActions.buildDropdown = function (el) {
   var choices = new Choices(el, opts);
 
   choices.passedElement.element.addEventListener('change', function () {
-    var id = el.getAttribute('data-map-id');
-    id = parseInt(id);
     if (typeof iMapsManager !== 'undefined') {
-      iMapsManager.select(id, this.value, true);
+      var item = choices.getValue();
+      iMapsActions.selectEntry(el, item && item.customProperties && item.customProperties.mapId);
     }
 
     if (el.getAttribute('data-url')) {

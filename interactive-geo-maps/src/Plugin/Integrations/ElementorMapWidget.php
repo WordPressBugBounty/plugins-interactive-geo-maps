@@ -2,6 +2,8 @@
 
 namespace Saltus\WP\Plugin\Saltus\InteractiveMaps\Plugin\Integrations;
 
+use Saltus\WP\Plugin\Saltus\InteractiveMaps\Core;
+
 /**
  * Elementor IGMap Widget.
  *
@@ -86,8 +88,10 @@ class ElementorMapWidget extends \Elementor\Widget_Base {
 
         $options = [];
 
-        foreach ( $maps as $key => $map ) {
-            $options[ $map->ID ] = $map->post_title;
+        foreach ( $maps as $map ) {
+            if ( Core::can_display_map( $map->ID, false ) ) {
+                $options[ $map->ID ] = $map->post_title;
+            }
         }
 
         $options['default'] = __( 'Select Map to display', 'interactive-geo-maps' );
@@ -126,7 +130,7 @@ class ElementorMapWidget extends \Elementor\Widget_Base {
         $map_id   = $settings['mapID'];
 
         if ( is_admin() ) {
-            if ( $map_id && $map_id !== 'default' ) {
+            if ( Core::can_display_map( $map_id ) ) {
                 $image_meta = get_post_meta( $map_id, 'map_image', true );
                 $image      = isset( $image_meta['mapImage'] ) && $image_meta['mapImage'] !== '' ? $image_meta['mapImage'] : '';
                 $html       = sprintf( '<img src="%s">', esc_url( $image ) );

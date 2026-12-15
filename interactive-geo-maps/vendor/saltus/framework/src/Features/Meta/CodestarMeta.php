@@ -14,7 +14,7 @@ final class CodestarMeta implements Processable {
 	/**
 	 * Instantiate the Codestar Framework Fields object.
 	 */
-	public function __construct( string $name, array $project = null, array $meta = array() ) {
+	public function __construct( string $name, ?array $project = null, array $meta = array() ) {
 		$this->name    = $name;
 		$this->meta    = $meta;
 	}

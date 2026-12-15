@@ -478,6 +478,9 @@ class Map {
      * @return string html code for the map container
      */
     public function render( array $atts, Core $core ) {
+        if ( !Core::can_display_map( $atts['id'] ?? null ) ) {
+            return '';
+        }
         // reset filters, they might have been added by other maps
         remove_all_filters( 'igm_mapbox_before' );
         remove_all_filters( 'igm_mapbox_after' );

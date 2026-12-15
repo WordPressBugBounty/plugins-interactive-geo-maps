@@ -135,6 +135,7 @@ class ComposerStaticInit199f0250e2cb5fae957963e04a08e1c1
         'Saltus\\WP\\Plugin\\Saltus\\InteractiveMaps\\Plugin\\Pro\\ProMap' => __DIR__ . '/../..'.'/build' . '/../src/Plugin/Pro/ProMap.php',
         'Saltus\\WP\\Plugin\\Saltus\\InteractiveMaps\\Plugin\\Pro\\ProMeta' => __DIR__ . '/../..'.'/build' . '/../src/Plugin/Pro/ProMeta.php',
         'Saltus\\WP\\Plugin\\Saltus\\InteractiveMaps\\Plugin\\Pro\\ProSettings' => __DIR__ . '/../..'.'/build' . '/../src/Plugin/Pro/ProSettings.php',
+        'Saltus\\WP\\Plugin\\Saltus\\InteractiveMaps\\Plugin\\Pro\\SheetsFeed' => __DIR__ . '/../..'.'/build' . '/../src/Plugin/Pro/SheetsFeed.php',
         'Saltus\\WP\\Plugin\\Saltus\\InteractiveMaps\\Plugin\\SheetsKeys' => __DIR__ . '/../..'.'/build' . '/../src/Plugin/SheetsKeys.php',
         'Saltus\\WP\\Plugin\\Saltus\\InteractiveMaps\\Plugin\\Utils\\MapListCurrent' => __DIR__ . '/../..'.'/build' . '/../src/Plugin/Utils/MapListCurrent.php',
         'Saltus\\WP\\Plugin\\Saltus\\InteractiveMaps\\Plugin\\Utils\\MapListDropdown' => __DIR__ . '/../..'.'/build' . '/../src/Plugin/Utils/MapListDropdown.php',
