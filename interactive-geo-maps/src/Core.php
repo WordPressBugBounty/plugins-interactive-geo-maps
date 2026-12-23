@@ -226,6 +226,10 @@ class Core {
      * @return void
      */
     public function prepare_meta_sanitize() {
+        // WordPress 7.1 also splits quoted attributes at literal angle brackets.
+        if ( version_compare( $GLOBALS['wp_version'], '7.1', '>=' ) ) {
+            add_filter( 'csf_map_info_sections', [$this, 'prepare_map_field_sanitizers'], 99 );
+        }
         add_filter(
             'csf_map_info_save',
             [$this, 'sanitize_meta_save'],
@@ -238,6 +242,75 @@ class Core {
             10,
             3
         );
+    }
+
+    /**
+     * Saltus 5afce29 passes slashed POST values to KSES. Replace only its
+     * default sanitizer until the framework handles slashes at the boundary.
+     */
+    public function prepare_map_field_sanitizers( array $sections ) : array {
+        foreach ( $sections as $index => $section ) {
+            foreach ( $section['fields'] ?? [] as $key => $field ) {
+                if ( !isset( $field['sanitize'] ) ) {
+                    $sections[$index]['fields'][$key]['sanitize'] = [self::class, 'sanitize_map_field'];
+                }
+            }
+        }
+        return $sections;
+    }
+
+    /**
+     * Keep the original attribute order and self-closing tags on WordPress 7.2.
+     * Restrict legacy parsing to this field and return slashed data for Codestar.
+     */
+    public static function sanitize_map_field( $value ) {
+        $legacy = static function () {
+            return true;
+        };
+        add_filter( 'wp_kses_force_legacy_parser', $legacy, PHP_INT_MAX );
+        try {
+            return wp_slash( map_deep( wp_unslash( $value ), [self::class, 'sanitize_map_html'] ) );
+        } finally {
+            remove_filter( 'wp_kses_force_legacy_parser', $legacy, PHP_INT_MAX );
+        }
+    }
+
+    /**
+     * Legacy KSES splits tags at literal angle brackets and strips one
+     * backslash before double quotes. Prepare affected attributes before
+     * filtering so the complete tag still goes through the post allowlist.
+     */
+    public static function sanitize_map_html( $html ) {
+        if ( false === strpos( $html, '<' ) || !class_exists( 'WP_HTML_Tag_Processor' ) || !function_exists( 'wp_kses_uri_attributes' ) ) {
+            return wp_kses_post( $html );
+        }
+        $tags = new \WP_HTML_Tag_Processor($html);
+        $urls = [];
+        while ( $tags->next_tag() ) {
+            foreach ( $tags->get_attribute_names_with_prefix( '' ) as $name ) {
+                $value = $tags->get_attribute( $name );
+                if ( !is_string( $value ) ) {
+                    continue;
+                }
+                // Account for the backslash legacy KSES consumes at the closing quote.
+                if ( '\\' === substr( $value, -1 ) ) {
+                    $value .= '\\';
+                } elseif ( false === strpbrk( $value, '<>' ) && false === strpos( $value, '\\"' ) ) {
+                    continue;
+                }
+                // set_attribute() runs esc_url() on URI attributes, which strips
+                // comparisons and can turn a relative path into a different host.
+                // Use a temporary fragment, then restore the HTML-escaped value
+                // BEFORE KSES so WordPress still validates the actual protocol.
+                if ( in_array( $name, wp_kses_uri_attributes(), true ) ) {
+                    $fragment = '#' . wp_generate_uuid4();
+                    $urls[$fragment] = htmlspecialchars( $value, ENT_QUOTES | ENT_SUBSTITUTE | ENT_HTML5, 'UTF-8' );
+                    $value = $fragment;
+                }
+                $tags->set_attribute( $name, $value );
+            }
+        }
+        return wp_kses_post( strtr( $tags->get_updated_html(), $urls ) );
     }
 
     /**

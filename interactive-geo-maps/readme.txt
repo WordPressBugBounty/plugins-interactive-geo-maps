@@ -4,7 +4,7 @@ Tags: map, interactive map, world map, travel map, us map
 Requires at least: 5.0
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.6.37
+Stable tag: 1.6.38
 Donate link: https://interactivegeomaps.com
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -98,6 +98,10 @@ You can visit this [article on how to use the plugin together with WP Rocket](ht
 10. Administration 04
 
 == Changelog ==
+
+= 1.6.38 =
+Fix repeated saves corrupting HTML attributes in map fields on WordPress 7.2.
+If you saved a map on WordPress 7.2 with an older plugin version, you may need to re-enter affected HTML once. Lost attribute values cannot be recovered automatically.
 
 = 1.6.37 =
 Respect map visibility and password protection in embedded maps, overlays, lists and dropdowns.
